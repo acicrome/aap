@@ -1,0 +1,27 @@
+---
+- name: Riavvia un deployment
+  hosts: localhost
+  gather_facts: false
+  vars:
+    namespace: ""
+    deployment: ""
+  tasks:
+    - name: Controlla i parametri
+      ansible.builtin.assert:
+        that:
+          - namespace in ['aiops-demo']
+          - deployment | length > 0
+        fail_msg: "namespace o deployment non validi"
+
+    - name: Riavvia il deployment
+      kubernetes.core.k8s:
+        api_version: apps/v1
+        kind: Deployment
+        name: "{{ deployment }}"
+        namespace: "{{ namespace }}"
+        definition:
+          spec:
+            template:
+              metadata:
+                annotations:
+                  aiops/restartedAt: "{{ now(utc=true).isoformat() }}"
